@@ -93,14 +93,14 @@ class _RingScreenState extends State<RingScreen> {
                           child: FilledButton.tonal(
                             key: const Key('snooze_btn'),
                             onPressed: s.canSnooze ? s.snooze : null,
-                            child: Text(s.canSnooze ? s.tr('snooze_for', {'m': '${a.snoozeMin}'}) : s.tr('snooze_used'), style: t.titleLarge),
+                            child: Text(s.canSnooze ? s.tr('snooze_for', {'m': '${a.snoozeMin}'}) : s.tr('snooze_used'), style: t.titleLarge?.copyWith(color: cs.onSecondaryContainer)),
                           ),
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
                           width: double.infinity,
                           height: 72,
-                          child: FilledButton(key: const Key('wake_btn'), onPressed: _wake, child: Text(s.tr('wake_up'), style: t.titleLarge)),
+                          child: FilledButton(key: const Key('wake_btn'), onPressed: _wake, child: Text(s.tr('wake_up'), style: t.titleLarge?.copyWith(color: cs.onPrimary))),
                         ),
                       ]),
           ),
