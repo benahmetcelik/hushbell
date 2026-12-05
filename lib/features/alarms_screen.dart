@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import 'moon_sun.dart';
 import '../domain/alarm.dart';
 import '../domain/next_ring.dart';
 import 'editor_screen.dart';
@@ -60,7 +61,7 @@ class AlarmsScreen extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(32),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.wb_twilight, size: 96, color: Theme.of(context).colorScheme.primary),
+                      SizedBox(key: const Key('empty_art'), width: 220, height: 120, child: CustomPaint(painter: MoonToSunPainter(Theme.of(context).colorScheme))),
                       const SizedBox(height: 16),
                       Text(s.tr('empty_alarms'), key: const Key('empty_state'), style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
                       const SizedBox(height: 8),

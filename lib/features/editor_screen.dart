@@ -174,7 +174,7 @@ class _EditorScreenState extends State<EditorScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: SegmentedButton<int>(
               key: const Key('pre_offset'),
-              segments: [for (final m in kPreAlarmChoices) ButtonSegment(value: m, label: Text('$m min'))],
+              segments: [for (final m in kPreAlarmChoices) ButtonSegment(value: m, label: Text(s.minLabel(m)))],
               selected: {a.preAlarmMin!},
               onSelectionChanged: (v) => setState(() => a.preAlarmMin = v.first),
             ),
@@ -210,7 +210,7 @@ class _EditorScreenState extends State<EditorScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Wrap(spacing: 6, children: [
             for (final m in kSnoozeChoices)
-              ChoiceChip(key: Key('snooze_$m'), label: Text('$m min'), selected: a.snoozeMin == m, onSelected: (_) => setState(() => a.snoozeMin = m)),
+              ChoiceChip(key: Key('snooze_$m'), label: Text(s.minLabel(m)), selected: a.snoozeMin == m, onSelected: (_) => setState(() => a.snoozeMin = m)),
           ]),
         ),
         ListTile(

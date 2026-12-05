@@ -10,5 +10,7 @@
   "admobAndroidInterstitial": "",
   "admobIosInterstitial": "",
   "admobAndroidRewarded": "",
-  "admobIosRewarded": ""
+  "admobIosRewarded": "",
+  "admobAndroidBanner": "",
+  "admobIosBanner": ""
 }

@@ -31,6 +31,20 @@ class AppSettingsScreen extends StatelessWidget {
                 subtitle: Text(s.isPro ? s.tr('pro_active') : s.tr('pro_desc')),
                 onTap: s.isPro ? null : () => showModalBottomSheet<void>(context: context, builder: (_) => ProSheet(state: s)),
               ),
+              ListTile(
+                key: const Key('tip_jar'),
+                leading: const Icon(Icons.favorite_border),
+                title: Text(s.tr('tip_title')),
+                subtitle: Text(s.tr('tip_sub')),
+                trailing: Text(s.core.iap.priceOf(kTip) ?? ''),
+                onTap: () async {
+                  if (!s.core.iap.available) {
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(s.core.l10n.t('core.store_unavailable'))));
+                    return;
+                  }
+                  if (await ParentalGate.ask(context, s.core.l10n)) await s.core.iap.buy(kTip);
+                },
+              ),
               SwitchListTile(
                 key: const Key('hour24'),
                 secondary: const Icon(Icons.schedule),
@@ -71,7 +85,7 @@ class AppSettingsScreen extends StatelessWidget {
                   key: const Key('def_snooze'),
                   value: s.defaultSnooze,
                   onChanged: (v) => s.setDefaults(snooze: v),
-                  items: [for (final m in kSnoozeChoices) DropdownMenuItem(value: m, child: Text('$m min'))],
+                  items: [for (final m in kSnoozeChoices) DropdownMenuItem(value: m, child: Text(s.minLabel(m)))],
                 ),
               ),
               ListTile(
@@ -85,7 +99,11 @@ class AppSettingsScreen extends StatelessWidget {
             ],
           ),
         ),
-        CoreBanner(adsRemoved: s.adsRemoved),
+        CoreBanner(
+          adsRemoved: s.adsRemoved,
+          androidUnit: const String.fromEnvironment('ADMOB_ANDROID_BANNER'),
+          iosUnit: const String.fromEnvironment('ADMOB_IOS_BANNER'),
+        ),
       ]),
     );
   }

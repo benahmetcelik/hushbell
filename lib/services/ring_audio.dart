@@ -37,6 +37,7 @@ class FakeRingAudio implements RingAudio {
 }
 
 class DeviceRingAudio implements RingAudio {
+  static const _vibe = MethodChannel('hushbell/vibe');
   AudioPlayer? _p;
   final _pads = <AudioPlayer>[];
 
@@ -65,7 +66,13 @@ class DeviceRingAudio implements RingAudio {
 
   @override
   Future<void> vibrate(double volume) async {
-    switch (vibrationTier(volume)) {
+    final tier = vibrationTier(volume);
+    try {
+      // Real vibrator pulse (amplitude grows with the tier); respects nothing but the phone's own vibrate setting.
+      await _vibe.invokeMethod<void>('pulse', {'ms': 180 + tier * 120, 'amp': tier == 1 ? 80 : tier == 2 ? 170 : 255});
+      return;
+    } catch (_) {}
+    switch (tier) {
       case 1:
         await HapticFeedback.lightImpact();
       case 2:

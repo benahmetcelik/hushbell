@@ -169,6 +169,8 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     lastRingMs = _now().millisecondsSinceEpoch;
     core.storage.setInt('hb.last_ring', lastRingMs);
     notifyListeners();
+    // The ring screen takes over: cancelling the system notification stops its looping ramp file.
+    rebuild();
   }
 
   /// Called every second: starts the ring screen when an alarm (or snooze) is due while the app is open.
@@ -298,11 +300,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
+  String minLabel(int m) => tr('n_min', {'m': '$m'});
+
   String fmtTime(int h, int m) {
     final mm = m.toString().padLeft(2, '0');
     if (hour24) return '${h.toString().padLeft(2, '0')}:$mm';
     final hh = h % 12 == 0 ? 12 : h % 12;
-    return '$hh:$mm ${h < 12 ? 'AM' : 'PM'}';
+    return '$hh:$mm ${tr(h < 12 ? 'am' : 'pm')}';
   }
 
   /// "Rings in 7 h 20 m"

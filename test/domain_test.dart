@@ -27,6 +27,7 @@ Alarm al({int h = 7, int m = 0, List<int> days = const [], bool skip = false, bo
     Alarm(id: 'x', hour: h, minute: m, days: [...days], skipNext: skip, enabled: on);
 
 void main() {
+  ringChannelTests();
   // 2026-12-05 is a Saturday.
   final fixtures = <Fx>[
     Fx('one-off later today', al(h: 8), w(2026, 12, 5, 6), w(2026, 12, 5, 8)),
@@ -249,6 +250,38 @@ void main() {
       final before = toInstant(w(2026, 3, 7, 7), ny), after = toInstant(w(2026, 3, 9, 7), ny);
       expect(after.difference(before).inHours, 47); // 48 h of calendar, minus the lost hour
       expect([after.hour, after.minute], [7, 0]);
+    });
+  });
+}
+
+void ringChannelTests() {
+  group('ring notification (silent-alarm regression)', () {
+    test('three sound tiers cover every alarm sound', () {
+      final tiers = {for (final s in kSounds) soundTier(s.id)};
+      expect(tiers, {0, 1, 2});
+      expect(soundTier('does_not_exist'), 0);
+    });
+    test('ramped ring files are bundled for Android and iOS (<= 30 s)', () {
+      for (var i = 0; i < 3; i++) {
+        for (final d in ['android/app/src/main/res/raw', 'ios/Runner']) {
+          final f = File('$d/hushbell_ring_$i.wav');
+          expect(f.existsSync(), isTrue, reason: f.path);
+          expect(f.lengthSync(), lessThan(30 * 22050 * 2 + 100));
+        }
+      }
+      expect(File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(), contains('hushbell_ring_2.wav in Resources'));
+    });
+    test('Android ring notification plays sound, vibrates and loops', () {
+      final src = File('lib/services/scheduler.dart').readAsStringSync();
+      expect(src, contains('playSound: true'));
+      expect(src, contains('RawResourceAndroidNotificationSound'));
+      expect(src, contains('enableVibration: true'));
+      expect(src, contains('AudioAttributesUsage.alarm'));
+      expect(src, contains('Int32List.fromList([4])')); // FLAG_INSISTENT
+    });
+    test('vibration pattern grows', () {
+      final on = [for (var i = 1; i < kRingVibration.length; i += 2) kRingVibration[i]];
+      expect(on.first < on.last, isTrue);
     });
   });
 }

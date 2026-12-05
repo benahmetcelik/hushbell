@@ -9,14 +9,24 @@ import 'package:timezone/timezone.dart' as tz;
 import '../domain/alarm.dart';
 import '../domain/next_ring.dart';
 
+/// Growing buzz pattern (ms: wait, on, off, ...) used by the system ring notification.
+final Int64List kRingVibration = Int64List.fromList([0, 200, 800, 300, 700, 450, 550, 650, 350, 900, 100, 1200, 100]);
+
 enum PendingKind { ring, pre, chain }
 
+/// Three pre-ramped (10% -> 100% over 28 s) ring files cover the eight alarm sounds.
+int soundTier(String soundId) {
+  final i = kSounds.indexWhere((s) => s.id == soundId);
+  return (i < 0 ? 0 : i) % 3;
+}
+
 class PendingRing {
-  const PendingRing(this.id, this.at, this.kind, this.alarmId, this.title, this.body);
+  const PendingRing(this.id, this.at, this.kind, this.alarmId, this.title, this.body, [this.soundTier = 0]);
   final int id;
   final DateTime at; // wall-clock (utc-flagged)
   final PendingKind kind;
   final String alarmId, title, body;
+  final int soundTier; // 0..2: which ramped ring file (hushbell_ring_N) the system notification plays
   String get payload => '${kind == PendingKind.pre ? 'pre' : 'ring'}:$alarmId';
 }
 
@@ -92,7 +102,7 @@ class AlarmPlanner {
       final n = (ios && !isPre) ? chainLen : 1;
       if (out.length + n > cap) break;
       for (var i = 0; i < n; i++) {
-        out.add(PendingRing(id++, e.$1.add(Duration(seconds: i * chainSecs)), i == 0 ? e.$2 : PendingKind.chain, a.id, title, body));
+        out.add(PendingRing(id++, e.$1.add(Duration(seconds: i * chainSecs)), i == 0 ? e.$2 : PendingKind.chain, a.id, title, body, soundTier(a.soundId)));
       }
     }
     return out;
@@ -203,20 +213,37 @@ class LocalAlarmNotifier implements AlarmNotifier {
           r.body,
           toInstant(r.at, tz.local),
           NotificationDetails(
-            android: AndroidNotificationDetails(
-              pre ? 'hushbell_pre' : 'hushbell_ring',
-              pre ? 'Pre-alarm nudge' : 'Alarms',
-              importance: pre ? Importance.defaultImportance : Importance.max,
-              priority: pre ? Priority.defaultPriority : Priority.max,
-              category: pre ? AndroidNotificationCategory.reminder : AndroidNotificationCategory.alarm,
-              fullScreenIntent: !pre,
-              audioAttributesUsage: pre ? AudioAttributesUsage.notification : AudioAttributesUsage.alarm,
-              playSound: pre,
-              enableVibration: false,
-              autoCancel: true,
-            ),
+            android: pre
+                ? const AndroidNotificationDetails(
+                    'hushbell_pre',
+                    'Pre-alarm nudge',
+                    importance: Importance.defaultImportance,
+                    priority: Priority.defaultPriority,
+                    category: AndroidNotificationCategory.reminder,
+                    autoCancel: true,
+                  )
+                : AndroidNotificationDetails(
+                    // The channel id carries the sound: channel settings are immutable once created.
+                    'hushbell_ring_v2_${r.soundTier}',
+                    'Alarms',
+                    importance: Importance.max,
+                    priority: Priority.max,
+                    category: AndroidNotificationCategory.alarm,
+                    fullScreenIntent: true,
+                    audioAttributesUsage: AudioAttributesUsage.alarm,
+                    playSound: true,
+                    sound: RawResourceAndroidNotificationSound('hushbell_ring_${r.soundTier}'),
+                    enableVibration: true,
+                    vibrationPattern: kRingVibration,
+                    // FLAG_INSISTENT: the OS loops the ramped sound until the alarm is dismissed, even when
+                    // the ring screen never opens (phone unlocked and in use, full-screen intent denied).
+                    additionalFlags: Int32List.fromList([4]),
+                    autoCancel: true,
+                    timeoutAfter: 10 * 60 * 1000,
+                  ),
             iOS: DarwinNotificationDetails(
               presentSound: true,
+              sound: pre ? null : 'hushbell_ring_${r.soundTier}.wav',
               interruptionLevel: pre ? InterruptionLevel.active : InterruptionLevel.timeSensitive,
             ),
           ),

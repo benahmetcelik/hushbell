@@ -44,3 +44,19 @@ write('wind_chimes', seq([N['A5'], N['E5'], N['C6'], N['G5'], N['A4']], 6, 1.1, 
 write('slow_marimba', seq([N['C4'], N['G4'], N['E4'], N['A4']], 6, 1.4, a=0.002, d=0.45, harm=((1, 1), (4, .35), (10, .08))))
 for i, f in enumerate((N['C5'], N['E5'], N['G5'], N['A5'])):
     write(f'pad_{i}', [tone(f, k / SR, a=0.005, d=0.25, harm=((1, 1), (2, .2))) for k in range(int(0.7 * SR))])
+
+# Ramped ring files for the system notification (Android res/raw + iOS Runner bundle): 28 s, volume 10% -> 100%.
+def ramped(src, dst, secs=28):
+    with wave.open(os.path.join(out, src + '.wav')) as w:
+        frames = w.readframes(w.getnframes())
+    s = struct.unpack('<%dh' % (len(frames) // 2), frames)
+    n = secs * SR
+    res = [s[i % len(s)] * (0.10 + 0.90 * i / n) for i in range(n)]
+    for d in (os.path.join(os.path.dirname(__file__), '..', 'android', 'app', 'src', 'main', 'res', 'raw'),
+              os.path.join(os.path.dirname(__file__), '..', 'ios', 'Runner')):
+        os.makedirs(d, exist_ok=True)
+        with wave.open(os.path.join(d, dst + '.wav'), 'wb') as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+            w.writeframes(b''.join(struct.pack('<h', int(x)) for x in res))
+for i, src in enumerate(('soft_bell', 'warm_harp', 'morning_chime')):
+    ramped(src, f'hushbell_ring_{i}', 28)
