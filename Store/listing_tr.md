@@ -1,12 +1,12 @@
 # Store listing (TR)
 
-**Başlık (≤30):** Hushbell: Yumuşak Alarm  (23)
+**Title (≤30):** Hushbell: Yumuşak Alarm  (23)
 
-**Alt başlık (iOS, ≤30):** Yumuşak alarm, hızlı görev  (26)
+**Subtitle (iOS, ≤30):** Yumuşak alarm, hızlı görev  (26)
 
-**Kısa açıklama (≤80):** Yavaşça yükselen nazik alarm ve uyandığından emin olmak için 5 saniyelik görev.  (77)
+**Short description (≤80):** Yavaşça yükselen nazik alarm ve uyandığını doğrulayan 5 saniyelik görev.
 
-**Uzun açıklama:**
+**Full description:**
 
 Hushbell seni nazikçe uyandırır ve gerçekten kalktığından emin olur.
 
