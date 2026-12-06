@@ -13,3 +13,4 @@
   glyphs (Apache-2.0) on the `sunrise` gradient; installed by `tools/art/install_icon.py` into the Android mipmaps, iOS AppIcon
   and `Store/graphics/icon_512.png`.
 - Ring sounds hushbell_ring_0..2 (own synthesis) are kept from the resource shrinker by res/raw/keep.xml.
+- Store screenshots (en/tr) are rendered from the real widgets by `tools/shots/store_shots_test.dart` (theme, Nunito, Material icons, Open Doodles); feature graphic by `tools/art/make_feature.py` from the icon + those shots. No other external files.
