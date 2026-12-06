@@ -1,11 +1,11 @@
 import 'package:app_core/app_core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hushbell/app_state.dart';
-import 'package:hushbell/data/alarm_repo.dart';
-import 'package:hushbell/main.dart';
-import 'package:hushbell/services/ring_audio.dart';
-import 'package:hushbell/services/scheduler.dart';
-import 'package:hushbell/services/widget_sync.dart';
+import 'package:lullwake/app_state.dart';
+import 'package:lullwake/data/alarm_repo.dart';
+import 'package:lullwake/main.dart';
+import 'package:lullwake/services/ring_audio.dart';
+import 'package:lullwake/services/scheduler.dart';
+import 'package:lullwake/services/widget_sync.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeNotifier implements AlarmNotifier {

@@ -97,12 +97,12 @@ class AppSettingsScreen extends StatelessWidget {
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReliabilityScreen(state: s))),
                 ),
                 if (s.widgetSupported)
-                  ListTile(key: const Key('widget_help'), leading: const Icon(Icons.widgets_rounded), title: Text(s.tr('widget_help'))),
+                  ListTile(key: const Key('widget_help'), leading: const Icon(Icons.widgets_rounded), title: Text(s.tr('widget_title')), subtitle: Text(s.tr('widget_help'))),
                 ListTile(
                   key: const Key('licenses'),
                   leading: const Icon(Icons.description_rounded),
                   title: Text(s.tr('licenses')),
-                  onTap: () => showLicensePage(context: context, applicationName: 'Hushbell'),
+                  onTap: () => showLicensePage(context: context, applicationName: 'Lullwake'),
                 ),
               ],
             ),

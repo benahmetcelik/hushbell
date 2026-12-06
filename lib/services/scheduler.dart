@@ -26,7 +26,7 @@ class PendingRing {
   final DateTime at; // wall-clock (utc-flagged)
   final PendingKind kind;
   final String alarmId, title, body;
-  final int soundTier; // 0..2: which ramped ring file (hushbell_ring_N) the system notification plays
+  final int soundTier; // 0..2: which ramped ring file (lullwake_ring_N) the system notification plays
   String get payload => '${kind == PendingKind.pre ? 'pre' : 'ring'}:$alarmId';
 }
 
@@ -215,7 +215,7 @@ class LocalAlarmNotifier implements AlarmNotifier {
           NotificationDetails(
             android: pre
                 ? const AndroidNotificationDetails(
-                    'hushbell_pre',
+                    'lullwake_pre',
                     'Pre-alarm nudge',
                     importance: Importance.defaultImportance,
                     priority: Priority.defaultPriority,
@@ -224,7 +224,7 @@ class LocalAlarmNotifier implements AlarmNotifier {
                   )
                 : AndroidNotificationDetails(
                     // The channel id carries the sound: channel settings are immutable once created.
-                    'hushbell_ring_v2_${r.soundTier}',
+                    'lullwake_ring_v2_${r.soundTier}',
                     'Alarms',
                     importance: Importance.max,
                     priority: Priority.max,
@@ -232,7 +232,7 @@ class LocalAlarmNotifier implements AlarmNotifier {
                     fullScreenIntent: true,
                     audioAttributesUsage: AudioAttributesUsage.alarm,
                     playSound: true,
-                    sound: RawResourceAndroidNotificationSound('hushbell_ring_${r.soundTier}'),
+                    sound: RawResourceAndroidNotificationSound('lullwake_ring_${r.soundTier}'),
                     enableVibration: true,
                     vibrationPattern: kRingVibration,
                     // FLAG_INSISTENT: the OS loops the ramped sound until the alarm is dismissed, even when
@@ -243,7 +243,7 @@ class LocalAlarmNotifier implements AlarmNotifier {
                   ),
             iOS: DarwinNotificationDetails(
               presentSound: true,
-              sound: pre ? null : 'hushbell_ring_${r.soundTier}.wav',
+              sound: pre ? null : 'lullwake_ring_${r.soundTier}.wav',
               interruptionLevel: pre ? InterruptionLevel.active : InterruptionLevel.timeSensitive,
             ),
           ),

@@ -37,7 +37,7 @@ class FakeRingAudio implements RingAudio {
 }
 
 class DeviceRingAudio implements RingAudio {
-  static const _vibe = MethodChannel('hushbell/vibe');
+  static const _vibe = MethodChannel('lullwake/vibe');
   AudioPlayer? _p;
   final _pads = <AudioPlayer>[];
 

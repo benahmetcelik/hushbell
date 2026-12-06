@@ -2,19 +2,19 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hushbell/app_state.dart';
-import 'package:hushbell/domain/alarm.dart';
-import 'package:hushbell/domain/tap_echo.dart';
-import 'package:hushbell/features/echo_panel.dart';
-import 'package:hushbell/main.dart';
-import 'package:hushbell/services/scheduler.dart' show PermissionStatus;
-import 'package:hushbell/strings.dart';
+import 'package:lullwake/app_state.dart';
+import 'package:lullwake/domain/alarm.dart';
+import 'package:lullwake/domain/tap_echo.dart';
+import 'package:lullwake/features/echo_panel.dart';
+import 'package:lullwake/main.dart';
+import 'package:lullwake/services/scheduler.dart' show PermissionStatus;
+import 'package:lullwake/strings.dart';
 
 import 'helpers.dart';
 
 Future<void> pumpApp(WidgetTester t, AppState s) async {
   await t.binding.setSurfaceSize(const Size(420, 900));
-  await t.pumpWidget(HushbellApp(state: s));
+  await t.pumpWidget(LullwakeApp(state: s));
   await t.pump();
 }
 
@@ -428,6 +428,16 @@ void main() {
         }
       }
       expect(appStrings['en']!['pro_list'], isNot(contains('theme')));
+    });
+    test('brand: Lullwake everywhere, the taken name Hushbell nowhere (review 1224)', () {
+      for (final f in ['lib/strings.dart', 'lib/main.dart', 'android/app/src/main/AndroidManifest.xml', 'ios/Runner/Info.plist', 'GameBuild.json', 'Store/listing_en.md', 'Store/listing_tr.md', 'Store/listing_ar.md']) {
+        expect(File(f).readAsStringSync().toLowerCase(), isNot(contains('hushbell')), reason: f);
+      }
+      expect(File('GameBuild.json').readAsStringSync(), contains('com.benahmetcelik.lullwake'));
+      expect(File('android/app/build.gradle.kts').readAsStringSync(), contains('applicationId = "com.benahmetcelik.lullwake"'));
+      for (final lang in ['en', 'tr']) {
+        expect(appStrings[lang]!['widget_title'], isNotEmpty);
+      }
     });
   });
 }

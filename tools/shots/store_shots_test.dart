@@ -8,7 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hushbell/main.dart';
+import 'package:lullwake/main.dart';
 
 import '../../test/helpers.dart';
 
@@ -47,6 +47,7 @@ void main() {
       final (s, _, _) = await makeState(clockFn: () => clock);
       await s.core.l10n.setPreference(lang);
       final tr = lang == 'tr';
+      await s.setHour24(tr); // TR store shots use the 24 h clock the app defaults to for Turkish
       final work = s.newAlarm()
         ..hour = 6
         ..minute = 30
@@ -76,7 +77,7 @@ void main() {
         t.view.resetDevicePixelRatio();
         t.binding.setSurfaceSize(null);
       });
-      await t.pumpWidget(RepaintBoundary(key: const Key('shot'), child: HushbellApp(state: s)));
+      await t.pumpWidget(RepaintBoundary(key: const Key('shot'), child: LullwakeApp(state: s)));
       await t.pump(const Duration(milliseconds: 500));
       FocusManager.instance.primaryFocus?.unfocus();
       await t.pump(const Duration(milliseconds: 300));
@@ -87,7 +88,16 @@ void main() {
       await t.tap(find.byKey(Key('alarm_${work.id}')));
       await t.pump(const Duration(milliseconds: 600));
       await _shot(t, '$dir/02_editor.png');
-      await t.drag(find.byType(Scrollable).last, const Offset(0, -820));
+      // Volume ramp header as the first row under the app bar.
+      for (var i = 0; i < 20 && find.byKey(const Key('ramp_header')).evaluate().isEmpty; i++) {
+        await t.drag(find.byType(Scrollable).last, const Offset(0, -200));
+        await t.pump(const Duration(milliseconds: 200));
+      }
+      await t.pump(const Duration(milliseconds: 400));
+      final sc = Scrollable.of(t.element(find.byKey(const Key('ramp_header'))));
+      final top = t.getTopLeft(find.byKey(const Key('ramp_header'))).dy;
+      final viewTop = t.getTopLeft(find.byWidget(sc.widget)).dy;
+      sc.position.jumpTo(sc.position.pixels + (top - viewTop));
       await t.pump(const Duration(milliseconds: 400));
       await _shot(t, '$dir/03_dawn_ramp.png');
       await t.tap(find.byKey(const Key('save_alarm')));

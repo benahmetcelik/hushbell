@@ -13,9 +13,9 @@ for t in "${targets[@]}"; do
     set -a; . /Volumes/MacSSD/games/keys/upload.env; set +a
     flutter build appbundle --release --build-name "$VER" --build-number "$NUM" $DEFS
     mkdir -p Builds/Android
-    cp build/app/outputs/bundle/release/app-release.aab "Builds/Android/Hushbell-$VER($NUM).aab"
+    cp build/app/outputs/bundle/release/app-release.aab "Builds/Android/Lullwake-$VER($NUM).aab"
     flutter build apk --release --build-name "$VER" --build-number "$NUM" $DEFS
-    cp build/app/outputs/flutter-apk/app-release.apk "Builds/Android/Hushbell-$VER($NUM).apk"
+    cp build/app/outputs/flutter-apk/app-release.apk "Builds/Android/Lullwake-$VER($NUM).apk"
   else
     flutter build ipa --release --build-name "$VER" --build-number "$NUM" $DEFS \
       --export-method app-store 2>&1 | tail -5 || true

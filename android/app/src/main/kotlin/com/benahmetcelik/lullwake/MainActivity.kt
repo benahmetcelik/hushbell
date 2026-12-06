@@ -1,4 +1,4 @@
-package com.benahmetcelik.hushbell
+package com.benahmetcelik.lullwake
 
 import android.content.Context
 import android.os.Build
@@ -12,7 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "hushbell/vibe").setMethodCallHandler { call, result ->
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "lullwake/vibe").setMethodCallHandler { call, result ->
             if (call.method != "pulse") { result.notImplemented(); return@setMethodCallHandler }
             val ms = (call.argument<Int>("ms") ?: 200).toLong()
             val amp = call.argument<Int>("amp") ?: 128

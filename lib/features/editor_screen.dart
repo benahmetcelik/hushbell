@@ -155,7 +155,7 @@ class _EditorScreenState extends State<EditorScreen> {
               ),
           ]),
         ),
-        SectionHeader(s.tr('ramp')),
+        SectionHeader(s.tr('ramp'), key: const Key('ramp_header')),
         Padding(
           padding: side,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

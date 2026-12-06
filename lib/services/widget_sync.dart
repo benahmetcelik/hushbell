@@ -1,6 +1,6 @@
 import 'package:home_widget/home_widget.dart';
 
-const kAndroidWidget = 'com.benahmetcelik.hushbell.NextAlarmWidget';
+const kAndroidWidget = 'com.benahmetcelik.lullwake.NextAlarmWidget';
 
 abstract class WidgetSink {
   Future<void> publish(String line1, List<String> more);

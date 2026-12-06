@@ -1,8 +1,8 @@
 // Regression tests for review gentle-dawn-alarm-20261206-0347 (findings 1, 2, 3, 5, 6, 10).
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hushbell/app_state.dart';
-import 'package:hushbell/main.dart';
+import 'package:lullwake/app_state.dart';
+import 'package:lullwake/main.dart';
 
 import 'helpers.dart';
 
@@ -15,7 +15,7 @@ class Clock {
 
 Future<void> pumpApp(WidgetTester t, AppState s) async {
   await t.binding.setSurfaceSize(const Size(420, 900));
-  await t.pumpWidget(HushbellApp(state: s));
+  await t.pumpWidget(LullwakeApp(state: s));
   await t.pump();
 }
 

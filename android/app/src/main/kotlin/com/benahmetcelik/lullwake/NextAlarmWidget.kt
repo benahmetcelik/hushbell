@@ -1,4 +1,4 @@
-package com.benahmetcelik.hushbell
+package com.benahmetcelik.lullwake
 
 import android.appwidget.AppWidgetManager
 import android.content.Context

@@ -1,6 +1,6 @@
 # Store listing (EN)
 
-**Title (≤30):** Hushbell: Soft Wake-Up Alarm  (29 chars)
+**Title (≤30):** Lullwake: Soft Wake-Up Alarm  (29 chars)
 
 **Subtitle (iOS, ≤30):** Soft alarm, quick wake task  (26 chars)
 
@@ -8,7 +8,7 @@
 
 **Full description:**
 
-Hushbell wakes you up kindly, and makes sure you are actually up.
+Lullwake wakes you up kindly, and makes sure you are actually up.
 
 • Volume ramp: drag two handles to draw how your alarm rises, from a quiet start to full volume over 30 to 90 seconds. Vibration can rise with it
 • Pre-alarm nudge: one soft chime 10, 20 or 30 minutes before the alarm, if you want it
@@ -20,6 +20,6 @@ Hushbell wakes you up kindly, and makes sure you are actually up.
 • English and Turkish
 
 Free: unlimited alarms, the ramp, pre-alarm, snooze, the wake-up task, 3 sounds.
-Hushbell Pro (one-time purchase): no ads, 5 more sound sets, 120 s ramps, a 5-tone wake-up task and, on Android, the 3-alarm widget.
+Lullwake Pro (one-time purchase): no ads, 5 more sound sets, 120 s ramps, a 5-tone wake-up task and, on Android, the 3-alarm widget.
 
 Optional in-app purchases and ads. Ads are non-personalized and never appear while an alarm rings. On iPhone, third-party alarms cannot ring over silent mode: keep the ringer on.

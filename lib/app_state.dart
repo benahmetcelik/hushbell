@@ -13,10 +13,10 @@ import 'services/ring_audio.dart';
 import 'services/scheduler.dart';
 import 'services/widget_sync.dart';
 
-const kRemoveAds = 'hushbell_remove_ads';
-const kPro = 'hushbell_pro';
-const kTip = 'hushbell_tip';
-const kBundle = 'com.benahmetcelik.hushbell';
+const kRemoveAds = 'lullwake_remove_ads';
+const kPro = 'lullwake_pro';
+const kTip = 'lullwake_tip';
+const kBundle = 'com.benahmetcelik.lullwake';
 const kQuietMinutes = 30; // no interstitial within this window before/after any ring
 
 class RingState {

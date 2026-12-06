@@ -36,7 +36,7 @@ Future<void> main() async {
   final core = await AppCore.boot(appCoreConfig);
   final state = AppState(core, AlarmRepo(core.storage), LocalAlarmNotifier(), DeviceRingAudio(), HomeWidgetSink());
   await state.start();
-  runApp(HushbellApp(state: state));
+  runApp(LullwakeApp(state: state));
 }
 
 void registerFontLicenses() {
@@ -47,8 +47,8 @@ void registerFontLicenses() {
   });
 }
 
-class HushbellApp extends StatelessWidget {
-  const HushbellApp({super.key, required this.state});
+class LullwakeApp extends StatelessWidget {
+  const LullwakeApp({super.key, required this.state});
   final AppState state;
 
   @override
@@ -56,7 +56,7 @@ class HushbellApp extends StatelessWidget {
     return AnimatedBuilder(
       animation: Listenable.merge([state.core.l10n, state]),
       builder: (context, _) => MaterialApp(
-        title: 'Hushbell',
+        title: 'Lullwake',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),

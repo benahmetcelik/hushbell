@@ -1,6 +1,6 @@
 # Store listing (TR)
 
-**Title (≤30):** Hushbell: Yumuşak Alarm  (23)
+**Title (≤30):** Lullwake: Yumuşak Alarm  (23)
 
 **Subtitle (iOS, ≤30):** Yumuşak alarm, hızlı görev  (26)
 
@@ -8,7 +8,7 @@
 
 **Full description:**
 
-Hushbell seni nazikçe uyandırır ve gerçekten kalktığından emin olur.
+Lullwake seni nazikçe uyandırır ve gerçekten kalktığından emin olur.
 
 • Ses yükselişi: iki tutamacı sürükleyerek alarmın sessiz bir başlangıçtan tam sese 30-90 saniyede nasıl yükseleceğini çiz. Titreşim de birlikte artabilir
 • Ön uyarı: istersen alarmdan 10, 20 veya 30 dakika önce tek yumuşak çan
@@ -20,6 +20,6 @@ Hushbell seni nazikçe uyandırır ve gerçekten kalktığından emin olur.
 • Türkçe ve İngilizce
 
 Ücretsiz: sınırsız alarm, yükseliş, ön uyarı, erteleme, uyanma görevi, 3 ses.
-Hushbell Pro (tek seferlik): reklamsız, 5 ek ses seti, 120 sn yükseliş, 5 sesli uyanma görevi ve Android’de 3 alarmlı widget.
+Lullwake Pro (tek seferlik): reklamsız, 5 ek ses seti, 120 sn yükseliş, 5 sesli uyanma görevi ve Android’de 3 alarmlı widget.
 
 İsteğe bağlı uygulama içi satın alma ve reklamlar. Reklamlar kişiselleştirilmez ve alarm çalarken asla görünmez. iPhone’da üçüncü taraf alarmlar sessiz modda çalamaz: zil sesini açık tut.

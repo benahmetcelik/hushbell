@@ -1,6 +1,6 @@
-# Hushbell
+# Lullwake
 
-Flutter app on `app-core` (farm id `gentle-dawn-alarm`, store name Hushbell). Soft alarm clock: editable Dawn Ramp curve,
+Flutter app on `app-core` (farm id `gentle-dawn-alarm`, store name Lullwake). Soft alarm clock: editable Dawn Ramp curve,
 pre-alarm nudge, Tap Echo wake task (fails open after 3 misses), one-tap snooze, reliability checklist, Android widget. Offline.
 
 - Test: `flutter test` (32 `nextRing` fixtures -> `Store/qa/nextring_fixtures.txt`, ramp/echo/scheduler/DST/ads/widget tests)

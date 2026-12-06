@@ -1,4 +1,4 @@
-# Hushbell feature graphic 1024x500 from the icon + two real en screenshots. Font: Nunito (OFL, assets/fonts). Background: the icon's sunrise gradient (design-packs icon-gradients.json).
+# Lullwake feature graphic 1024x500 from the icon + two real en screenshots. Font: Nunito (OFL, assets/fonts). Background: the icon's sunrise gradient (design-packs icon-gradients.json).
 from PIL import Image, ImageDraw, ImageFont
 F='assets/fonts/'
 W,H=1024,500
@@ -12,7 +12,7 @@ d=ImageDraw.Draw(bg)
 icon=Image.open('Assets/Art/Icon.png').convert('RGB').resize((150,150),Image.LANCZOS)
 m=Image.new('L',(150,150),0); ImageDraw.Draw(m).rounded_rectangle([0,0,149,149],34,fill=255)
 bg.paste(icon,(60,95),m)
-d.text((60,270),'Hushbell',font=ImageFont.truetype(F+'Nunito-Bold.ttf',72),fill=(0x0F,0x17,0x2A))
+d.text((60,270),'Lullwake',font=ImageFont.truetype(F+'Nunito-Bold.ttf',72),fill=(0x0F,0x17,0x2A))
 d.text((62,360),'Gentle alarm clock with a volume ramp',font=ImageFont.truetype(F+'Nunito-SemiBold.ttf',27),fill=(0x0F,0x17,0x2A))
 def shot(name,x,y,w):
     im=Image.open(f'Store/screenshots/en/{name}.png').convert('RGB')

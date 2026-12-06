@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hushbell/data/alarm_repo.dart';
-import 'package:hushbell/domain/alarm.dart';
-import 'package:hushbell/domain/next_ring.dart';
-import 'package:hushbell/domain/ramp.dart';
-import 'package:hushbell/domain/tap_echo.dart';
-import 'package:hushbell/services/scheduler.dart';
+import 'package:lullwake/data/alarm_repo.dart';
+import 'package:lullwake/domain/alarm.dart';
+import 'package:lullwake/domain/next_ring.dart';
+import 'package:lullwake/domain/ramp.dart';
+import 'package:lullwake/domain/tap_echo.dart';
+import 'package:lullwake/services/scheduler.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -264,12 +264,12 @@ void ringChannelTests() {
     test('ramped ring files are bundled for Android and iOS (<= 30 s)', () {
       for (var i = 0; i < 3; i++) {
         for (final d in ['android/app/src/main/res/raw', 'ios/Runner']) {
-          final f = File('$d/hushbell_ring_$i.wav');
+          final f = File('$d/lullwake_ring_$i.wav');
           expect(f.existsSync(), isTrue, reason: f.path);
           expect(f.lengthSync(), lessThan(30 * 22050 * 2 + 100));
         }
       }
-      expect(File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(), contains('hushbell_ring_2.wav in Resources'));
+      expect(File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync(), contains('lullwake_ring_2.wav in Resources'));
     });
     test('Android ring notification plays sound, vibrates and loops', () {
       final src = File('lib/services/scheduler.dart').readAsStringSync();

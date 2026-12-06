@@ -12,4 +12,4 @@
 - App icon: `design-packs/tools/make_icon.py` (variant v1, `tools/art/icon/`): Material Symbols `alarm` + `signal_cellular_alt`
   glyphs (Apache-2.0) on the `sunrise` gradient; installed by `tools/art/install_icon.py` into the Android mipmaps, iOS AppIcon
   and `Store/graphics/icon_512.png`.
-- Ring sounds hushbell_ring_0..2 (own synthesis) are kept from the resource shrinker by res/raw/keep.xml.
+- Ring sounds lullwake_ring_0..2 (own synthesis) are kept from the resource shrinker by res/raw/keep.xml.

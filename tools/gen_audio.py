@@ -59,4 +59,4 @@ def ramped(src, dst, secs=28):
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
             w.writeframes(b''.join(struct.pack('<h', int(x)) for x in res))
 for i, src in enumerate(('soft_bell', 'warm_harp', 'morning_chime')):
-    ramped(src, f'hushbell_ring_{i}', 28)
+    ramped(src, f'lullwake_ring_{i}', 28)

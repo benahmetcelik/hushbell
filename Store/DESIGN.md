@@ -1,4 +1,4 @@
-# Hushbell: design record (farm/DESIGN_RULES.md, redesign 2026-12-06)
+# Lullwake: design record (farm/DESIGN_RULES.md, redesign 2026-12-06)
 
 - **System:** Material 3 (`design-packs/systems/material3`). Theme in `lib/theme/app_theme.dart` with FlexColorScheme 8
   (`FlexThemeData.light/dark` + `FlexSubThemesData`). app-core v0.1.5 screens import `package:flutter/material.dart`, so the app
@@ -15,7 +15,7 @@
 - **Radius:** 16 for buttons, cards, chips, inputs, tone pads 28; sheets and dialogs 28. **Spacing:** 4/8/12/16/24/32/48, margin 16.
 - **Navigation:** NavigationBar Alarms / Settings. Alarms uses `SliverAppBar.large`; alarms are a divided list (no card per row).
 - **Buttons:** one FilledButton per screen = the main action: Alarms empty state "Add alarm" (FAB "Add alarm" once alarms exist),
-  Editor "Save" (bottom, full width), Ring "Wake up" (bottom; Snooze is tonal above it), Pro sheet "Hushbell Pro · price",
+  Editor "Save" (bottom, full width), Ring "Wake up" (bottom; Snooze is tonal above it), Pro sheet "Lullwake Pro · price",
   Reliability "Test alarm in 10 seconds". Red (error) only for the missing-permission warning; Delete is an app-bar icon.
 - **Ring screen:** the one hero surface: background moves from `surface` to `primaryContainer` as the volume rises; tone pads are
   identical tonal squares told apart by shape (circle, square, triangle, star) and position, lit pad = primary.
