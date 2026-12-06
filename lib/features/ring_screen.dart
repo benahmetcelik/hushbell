@@ -87,6 +87,15 @@ class _RingScreenState extends State<RingScreen> {
                         const SizedBox(height: 12),
                         LinearProgressIndicator(value: volume, minHeight: 6, semanticsLabel: s.tr('volume')),
                         const Spacer(),
+                        ExcludeSemantics(
+                          child: Opacity(
+                            opacity: 0.35 + 0.65 * volume,
+                            child: const Icon(Icons.wb_twilight, size: 120, color: Color(0xFFE8A200)),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(s.tr('ring_rising'), style: t.titleMedium?.copyWith(color: Colors.black54)),
+                        const Spacer(),
                         SizedBox(
                           width: double.infinity,
                           height: 72,

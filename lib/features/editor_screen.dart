@@ -241,7 +241,7 @@ class ProSheet extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(s.tr('go_pro'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
-          Text(s.tr('pro_list')),
+          Text(s.tr(s.widgetSupported ? 'pro_list' : 'pro_list_nowidget')),
           const SizedBox(height: 16),
           FilledButton(
             key: const Key('buy_pro'),

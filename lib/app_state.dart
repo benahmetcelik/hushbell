@@ -28,11 +28,13 @@ class RingState {
 
 class AppState extends ChangeNotifier with WidgetsBindingObserver {
   AppState(this.core, this.repo, this.notifier, this.audio, this.widget,
-      {DateTime Function()? now, AlarmPlanner? planner})
+      {DateTime Function()? now, AlarmPlanner? planner, bool? widgetSupported})
       : _now = now ?? DateTime.now,
+        widgetSupported = widgetSupported ?? (kIsWeb || !Platform.isIOS),
         planner = planner ?? AlarmPlanner(ios: !kIsWeb && Platform.isIOS) {
     permAsked = core.storage.getBool('hb.perm_asked');
-    hour24 = core.storage.getBool('hb.h24');
+    // 24 h clock is the default for Turkish (and any locale that is not English).
+    hour24 = core.storage.getBool('hb.h24', core.l10n.locale.languageCode != 'en');
     themeIndex = core.storage.getInt('hb.theme');
     defaultRampSecs = core.storage.getInt('hb.def_ramp', 60);
     defaultSnooze = core.storage.getInt('hb.def_snooze', 9);
@@ -50,6 +52,9 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   final WidgetSink widget;
   final AlarmPlanner planner;
   final DateTime Function() _now;
+
+  /// Home-screen widget exists only on Android (no WidgetKit extension on iOS).
+  final bool widgetSupported;
   late bool permAsked, hour24;
   late int themeIndex, defaultRampSecs, defaultSnooze, trialUntil, lastRingMs;
   final snoozes = <String, DateTime>{}; // alarmId -> wall time
@@ -77,13 +82,20 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
 
   void _loadSnoozes() {
     try {
+      final c = jsonDecode(core.storage.getString('hb.snooze_counts') ?? '{}') as Map;
+      c.forEach((k, v) => _snoozeCounts[k as String] = v as int);
+    } catch (_) {}
+    try {
       final m = jsonDecode(core.storage.getString('hb.snoozes') ?? '{}') as Map;
       m.forEach((k, v) => snoozes[k as String] = DateTime.fromMillisecondsSinceEpoch(v as int, isUtc: true));
     } catch (_) {}
   }
 
-  Future<void> _saveSnoozes() => core.storage.setString(
-      'hb.snoozes', jsonEncode({for (final e in snoozes.entries) e.key: e.value.millisecondsSinceEpoch}));
+  Future<void> _saveSnoozes() async {
+    await core.storage.setString(
+        'hb.snoozes', jsonEncode({for (final e in snoozes.entries) e.key: e.value.millisecondsSinceEpoch}));
+    await core.storage.setString('hb.snooze_counts', jsonEncode(_snoozeCounts));
+  }
 
   Future<void> start() async {
     await notifier.init(onNotificationTap);
@@ -102,7 +114,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     foreground = state == AppLifecycleState.resumed;
-    if (foreground) rebuild(); // picks up time-zone / DST changes and rolls the window
+    // Picks up time-zone / DST changes and rolls the window. If a ring started while the app was in
+    // the background, this is also the moment the ring screen (and its audio) takes over from the
+    // system ring notification, so cancelling that notification is now safe.
+    if (foreground) rebuild();
   }
 
   // ---- scheduling -------------------------------------------------------------------------
@@ -165,12 +180,27 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     final a = alarms.where((e) => e.id == alarmId).firstOrNull ??
         (alarmId == '__test' ? Alarm(id: '__test', label: tr('test_alarm'), enabled: false, rampSecs: 30) : null);
     if (a == null) return;
+    _markHandled(a);
     ring = RingState(a, _now(), snoozes: _snoozeCounts[a.id] ?? 0);
     lastRingMs = _now().millisecondsSinceEpoch;
     core.storage.setInt('hb.last_ring', lastRingMs);
     notifyListeners();
     // The ring screen takes over: cancelling the system notification stops its looping ramp file.
-    rebuild();
+    // Only when the app is on screen: a paused app renders no frame, so the ring screen's audio
+    // would not start and the alarm would go silent. On resume, didChangeAppLifecycleState rebuilds.
+    if (foreground) rebuild();
+  }
+
+  /// Records the occurrence (and any due snooze) of [a] that is ringing now, so checkDue() never
+  /// starts it a second time after snooze/dismiss, whoever started it (notification tap or tick).
+  void _markHandled(Alarm a) {
+    final n = wallNow;
+    if (a.enabled) {
+      final r = ringsAfter(a, n.subtract(const Duration(seconds: 61)), 1);
+      if (r.isNotEmpty && !r.first.isAfter(n)) _handled.add('${a.id}@${r.first.millisecondsSinceEpoch}');
+    }
+    final sn = snoozes[a.id];
+    if (sn != null && !sn.isAfter(n)) _handled.add('snooze:${a.id}@${sn.millisecondsSinceEpoch}');
   }
 
   /// Called every second: starts the ring screen when an alarm (or snooze) is due while the app is open.

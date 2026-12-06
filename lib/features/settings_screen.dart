@@ -28,7 +28,7 @@ class AppSettingsScreen extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.workspace_premium_outlined),
                 title: Text(s.tr('go_pro')),
-                subtitle: Text(s.isPro ? s.tr('pro_active') : s.tr('pro_desc')),
+                subtitle: Text(s.isPro ? s.tr('pro_active') : s.tr(s.widgetSupported ? 'pro_desc' : 'pro_desc_nowidget')),
                 onTap: s.isPro ? null : () => showModalBottomSheet<void>(context: context, builder: (_) => ProSheet(state: s)),
               ),
               ListTile(
@@ -95,7 +95,8 @@ class AppSettingsScreen extends StatelessWidget {
                 subtitle: Text(s.tr('reliability_sub')),
                 onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReliabilityScreen(state: s))),
               ),
-              ListTile(leading: const Icon(Icons.widgets_outlined), title: Text(s.tr('widget_help'))),
+              if (s.widgetSupported)
+                ListTile(key: const Key('widget_help'), leading: const Icon(Icons.widgets_outlined), title: Text(s.tr('widget_help'))),
             ],
           ),
         ),
@@ -125,10 +126,12 @@ class _ReliabilityScreenState extends State<ReliabilityScreen> {
     s.refreshPerms();
   }
 
-  Widget _row(String key, bool ok, {String? hint}) => ListTile(
-        leading: Icon(ok ? Icons.check_circle : Icons.error_outline, color: ok ? Colors.green : Theme.of(context).colorScheme.error),
+  Widget _row(String key, bool? ok, {String? hint}) => ListTile(
+        leading: ok == null
+            ? Icon(Icons.info_outline, color: Theme.of(context).colorScheme.primary)
+            : Icon(ok ? Icons.check_circle : Icons.error_outline, color: ok ? Colors.green : Theme.of(context).colorScheme.error),
         title: Text(s.tr(key)),
-        subtitle: Text(hint ?? s.tr(ok ? 'granted' : 'denied')),
+        subtitle: Text(hint ?? s.tr(ok == true ? 'granted' : 'denied')),
       );
 
   @override
@@ -141,7 +144,7 @@ class _ReliabilityScreenState extends State<ReliabilityScreen> {
           _row('perm_notifications', s.perms.notifications),
           _row('perm_exact_alarm', s.perms.exactAlarm),
           _row('perm_fullscreen', s.perms.fullScreen),
-          _row('perm_battery', true, hint: s.tr('perm_battery_hint')),
+          _row('perm_battery', null, hint: s.tr('perm_battery_hint')),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

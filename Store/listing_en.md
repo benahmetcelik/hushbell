@@ -15,11 +15,11 @@ Hushbell wakes you up kindly, and makes sure you are actually up.
 • Tap Echo wake task: four pads play a short tune, you tap it back. About five seconds, and after three misses it lets you dismiss with one tap, so you are never stuck
 • One-tap snooze: 5, 9 or 10 minutes, up to three times
 • Repeat days, labels, three soft sounds, a reliability checklist and a 10-second test alarm
-• Home screen widget with your next alarm
-• Fully offline: no account, no sleep tracking, no health data, no microphone, no sensors
+• Home screen widget with your next alarm (Android)
+• Works offline: no account, no sleep tracking, no health data, no microphone, no sensors
 • English and Turkish
 
 Free: unlimited alarms, the ramp, pre-alarm, snooze, Tap Echo, 3 sounds.
-Hushbell Pro (one-time purchase): no ads, 5 more sound sets, 2 more themes, 120 s ramps, 5-note Tap Echo and the 3-alarm widget.
+Hushbell Pro (one-time purchase): no ads, 5 more sound sets, 2 more themes, 120 s ramps, 5-note Tap Echo and, on Android, the 3-alarm widget.
 
 Optional in-app purchases and ads. Ads are non-personalized and never appear while an alarm rings. On iPhone, third-party alarms cannot ring over silent mode: keep the ringer on.

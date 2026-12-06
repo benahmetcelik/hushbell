@@ -33,14 +33,16 @@ Future<Storage> testStorage([Map<String, Object> init = const {}]) async {
   return Storage.open();
 }
 
-Future<(AppState, FakeNotifier, FakeRingAudio)> makeState({DateTime? now, Map<String, Object> init = const {}, Storage? storage}) async {
+Future<(AppState, FakeNotifier, FakeRingAudio)> makeState(
+    {DateTime? now, DateTime Function()? clockFn, Map<String, Object> init = const {}, Storage? storage, bool widgetSupported = true}) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   final st = storage ?? await testStorage(init);
   final core = AppCore.assemble(appCoreConfig, st);
   final n = FakeNotifier();
   final a = FakeRingAudio();
   final clock = now ?? DateTime(2026, 12, 5, 6);
-  final s = AppState(core, AlarmRepo(st), n, a, NoopWidgetSink(), now: () => clock, planner: AlarmPlanner());
+  final s = AppState(core, AlarmRepo(st), n, a, NoopWidgetSink(),
+      now: clockFn ?? () => clock, planner: AlarmPlanner(), widgetSupported: widgetSupported);
   s.echoStep = const Duration(milliseconds: 5);
   return (s, n, a);
 }

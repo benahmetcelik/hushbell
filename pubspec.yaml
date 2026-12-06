@@ -1,7 +1,7 @@
 name: hushbell
 description: "Hushbell: a soft alarm with a gentle volume ramp and a quick tap-echo wake task."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: ^3.13.1
