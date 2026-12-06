@@ -35,7 +35,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     permAsked = core.storage.getBool('hb.perm_asked');
     // 24 h clock is the default for Turkish (and any locale that is not English).
     hour24 = core.storage.getBool('hb.h24', core.l10n.locale.languageCode != 'en');
-    themeIndex = core.storage.getInt('hb.theme');
+    themeMode = core.storage.getInt('hb.mode').clamp(0, 2);
     defaultRampSecs = core.storage.getInt('hb.def_ramp', 60);
     defaultSnooze = core.storage.getInt('hb.def_snooze', 9);
     trialUntil = core.storage.getInt('hb.trial_until');
@@ -56,7 +56,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   /// Home-screen widget exists only on Android (no WidgetKit extension on iOS).
   final bool widgetSupported;
   late bool permAsked, hour24;
-  late int themeIndex, defaultRampSecs, defaultSnooze, trialUntil, lastRingMs;
+  late int themeMode, defaultRampSecs, defaultSnooze, trialUntil, lastRingMs;
   final snoozes = <String, DateTime>{}; // alarmId -> wall time
   RingState? ring;
   bool foreground = true;
@@ -312,9 +312,10 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
   }
 
-  Future<void> setTheme(int i) async {
-    themeIndex = i;
-    await core.storage.setInt('hb.theme', i);
+  /// 0 = follow the device, 1 = light, 2 = dark (one theme, Golden Hour, in both brightnesses).
+  Future<void> setThemeMode(int i) async {
+    themeMode = i;
+    await core.storage.setInt('hb.mode', i);
     notifyListeners();
   }
 

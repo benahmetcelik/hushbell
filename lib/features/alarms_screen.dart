@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
-import 'moon_sun.dart';
 import '../domain/alarm.dart';
 import '../domain/next_ring.dart';
 import 'editor_screen.dart';
@@ -48,72 +47,114 @@ class AlarmsScreen extends StatelessWidget {
       animation: s,
       builder: (context, _) {
         final list = [...s.alarms]..sort((a, b) => (a.hour * 60 + a.minute).compareTo(b.hour * 60 + b.minute));
+        final cs = Theme.of(context).colorScheme;
         return Scaffold(
-          appBar: AppBar(title: Text(s.tr('alarms_title'))),
-          floatingActionButton: FloatingActionButton.extended(
-            key: const Key('add_alarm'),
-            onPressed: s.canAdd ? () => _edit(context, s.newAlarm(), isNew: true) : null,
-            icon: const Icon(Icons.add),
-            label: Text(s.tr('add_alarm')),
-          ),
-          body: list.isEmpty
-              ? Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      SizedBox(key: const Key('empty_art'), width: 220, height: 120, child: CustomPaint(painter: MoonToSunPainter(Theme.of(context).colorScheme))),
-                      const SizedBox(height: 16),
-                      Text(s.tr('empty_alarms'), key: const Key('empty_state'), style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
-                      const SizedBox(height: 8),
-                      Text(s.tr('empty_hint'), textAlign: TextAlign.center),
-                    ]),
-                  ),
-                )
-              : ListView(padding: const EdgeInsets.only(bottom: 96, top: 8), children: [
-                  if (s.mayNotRing)
-                    Card(
-                      color: Theme.of(context).colorScheme.errorContainer,
-                      margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-                      child: ListTile(
-                        key: const Key('may_not_ring'),
-                        leading: const Icon(Icons.warning_amber_rounded),
-                        title: Text(s.tr('may_not_ring')),
-                        subtitle: Text(s.tr('reliability_title')),
-                        onTap: onSettings,
-                      ),
+          floatingActionButton: list.isEmpty
+              ? null
+              : FloatingActionButton.extended(
+                  key: const Key('add_alarm'),
+                  onPressed: s.canAdd ? () => _edit(context, s.newAlarm(), isNew: true) : null,
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(s.tr('add_alarm')),
+                ),
+          body: CustomScrollView(slivers: [
+            SliverAppBar.large(title: Text(s.tr('alarms_title'))),
+            if (s.mayNotRing)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Card.filled(
+                    margin: EdgeInsets.zero,
+                    color: cs.errorContainer,
+                    child: ListTile(
+                      key: const Key('may_not_ring'),
+                      leading: Icon(Icons.warning_rounded, color: cs.onErrorContainer),
+                      title: Text(s.tr('may_not_ring'), style: TextStyle(color: cs.onErrorContainer)),
+                      subtitle: Text(s.tr('reliability_title'), style: TextStyle(color: cs.onErrorContainer)),
+                      trailing: Icon(Icons.chevron_right_rounded, color: cs.onErrorContainer),
+                      onTap: onSettings,
                     ),
-                  for (final a in list) _card(context, a),
-                ]),
+                  ),
+                ),
+              ),
+            if (list.isEmpty)
+              SliverFillRemaining(hasScrollBody: false, child: _empty(context))
+            else
+              SliverList.separated(
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const Divider(height: 1, indent: 16, endIndent: 16),
+                itemBuilder: (context, i) => _row(context, list[i]),
+              ),
+            const SliverToBoxAdapter(child: SizedBox(height: 96)),
+          ]),
         );
       },
     );
   }
 
-  Widget _card(BuildContext context, Alarm a) {
+  Widget _empty(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+      child: Column(children: [
+        const Spacer(),
+        Image.asset(
+          dark ? 'assets/illustrations/empty_alarms_dark.png' : 'assets/illustrations/empty_alarms_light.png',
+          key: const Key('empty_art'),
+          height: 180,
+          excludeFromSemantics: true,
+        ),
+        const SizedBox(height: 24),
+        Text(state.tr('empty_alarms'), key: const Key('empty_state'), style: t.titleLarge, textAlign: TextAlign.center),
+        const SizedBox(height: 8),
+        Text(state.tr('empty_hint'), style: t.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant), textAlign: TextAlign.center),
+        const Spacer(flex: 2),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton.icon(
+            key: const Key('add_alarm'),
+            onPressed: () => _edit(context, state.newAlarm(), isNew: true),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(state.tr('add_alarm')),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _row(BuildContext context, Alarm a) {
     final s = state;
     final r = nextRing(a, s.wallNow);
     final t = Theme.of(context).textTheme;
-    return Card(
+    final cs = Theme.of(context).colorScheme;
+    final muted = cs.onSurfaceVariant;
+    final on = a.enabled;
+    final info = [if (a.label.isNotEmpty) a.label, _days(a)].join(' · ');
+    String? when;
+    if (on && a.skipNext) {
+      when = s.tr('skipping_next');
+    } else if (on && r != null) {
+      when = s.tr('rings_prefix', {'when': s.ringsIn(r)});
+    }
+    return InkWell(
       key: Key('alarm_${a.id}'),
-      margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: () => _edit(context, a),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(s.fmtTime(a.hour, a.minute), style: t.displaySmall?.copyWith(fontWeight: FontWeight.w300)),
-                if (a.label.isNotEmpty) Text(a.label, style: t.titleMedium),
-                Text(_days(a), style: t.bodyMedium),
-                if (r != null && a.enabled) Text(s.tr('rings_prefix', {'when': s.ringsIn(r)}), style: t.bodySmall),
-                if (a.skipNext && a.enabled) Text(s.tr('skipping_next'), style: t.bodySmall),
-              ]),
-            ),
-            Switch(key: Key('switch_${a.id}'), value: a.enabled, onChanged: (v) => s.toggle(a, v)),
-          ]),
-        ),
+      onTap: () => _edit(context, a),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(s.fmtTime(a.hour, a.minute),
+                  style: t.displaySmall?.copyWith(fontWeight: FontWeight.w600, color: on ? cs.onSurface : muted)),
+              const SizedBox(height: 4),
+              Text(info, style: t.bodyLarge?.copyWith(color: on ? cs.onSurface : muted), maxLines: 1, overflow: TextOverflow.ellipsis),
+              if (when != null) Text(when, style: t.bodyMedium?.copyWith(color: muted)),
+            ]),
+          ),
+          Switch(key: Key('switch_${a.id}'), value: a.enabled, onChanged: (v) => s.toggle(a, v)),
+        ]),
       ),
     );
   }

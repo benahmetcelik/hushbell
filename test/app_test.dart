@@ -209,7 +209,7 @@ void main() {
       await t.pumpAndSettle();
       expect(s.alarms.single.label, 'Work');
       expect(s.alarms.single.days, [1]);
-      expect(find.text('Work'), findsOneWidget);
+      expect(find.textContaining('Work'), findsOneWidget);
       expect(find.byKey(const Key('perm_ok')), findsOneWidget); // pre-explainer after the first save
       await t.tap(find.byKey(const Key('perm_ok')));
       await t.pumpAndSettle();
@@ -369,6 +369,65 @@ void main() {
       await s.refreshPerms();
       await pumpApp(t, s);
       expect(find.byKey(const Key('may_not_ring')), findsOneWidget);
+    });
+
+    testWidgets('design: appearance switch drives the theme mode (Golden Hour light/dark)', (t) async {
+      final (s, _, _) = await makeState();
+      await pumpApp(t, s);
+      await t.tap(find.byKey(const Key('nav_settings')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('theme_mode')), findsOneWidget);
+      await t.tap(find.text('Dark'));
+      await t.pumpAndSettle();
+      expect(s.themeMode, 2);
+      final app = t.widget<MaterialApp>(find.byType(MaterialApp));
+      expect(app.themeMode, ThemeMode.dark);
+      expect(app.theme!.colorScheme.primary, const Color(0xFFA16207));
+      expect(app.darkTheme!.colorScheme.primary, const Color(0xFFFACC15));
+      expect(app.theme!.textTheme.bodyMedium!.fontFamily, 'Nunito');
+    });
+
+    testWidgets('design: editor time opens the Material time picker and saves the picked time', (t) async {
+      t.view.physicalSize = const Size(1080, 2340);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      final (s, _, _) = await makeState();
+      await pumpApp(t, s);
+      await t.tap(find.byKey(const Key('add_alarm')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('time_button')));
+      await t.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsNothing);
+      await t.tap(find.byKey(const Key('save_alarm')));
+      await t.pumpAndSettle();
+      expect(s.alarms, hasLength(1));
+    });
+
+    testWidgets('design: Pro sheet lists benefits, price button and Restore purchases', (t) async {
+      final (s, _, _) = await makeState();
+      await pumpApp(t, s);
+      await t.tap(find.byKey(const Key('nav_settings')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('pro_row')));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('buy_pro')), findsOneWidget);
+      expect(find.byKey(const Key('restore_pro')), findsOneWidget);
+      expect(find.text('No ads'), findsOneWidget);
+      expect(find.textContaining('theme'), findsNothing);
+    });
+
+    test('design: UI strings carry no emoji, no exclamation marks and no theme promise', () {
+      final emoji = RegExp(r'[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]', unicode: true);
+      for (final lang in appStrings.values) {
+        for (final v in lang.values) {
+          expect(emoji.hasMatch(v), isFalse, reason: v);
+          expect(v.contains('!'), isFalse, reason: v);
+        }
+      }
+      expect(appStrings['en']!['pro_list'], isNot(contains('theme')));
     });
   });
 }

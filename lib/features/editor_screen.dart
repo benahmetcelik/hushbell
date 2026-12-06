@@ -1,5 +1,4 @@
 import 'package:app_core/app_core.dart';
-import 'package:flutter/cupertino.dart' show CupertinoDatePicker, CupertinoDatePickerMode;
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
@@ -45,16 +44,33 @@ class _EditorScreenState extends State<EditorScreen> {
     Navigator.pop(context, true);
   }
 
-  void _pro() => showModalBottomSheet<void>(context: context, builder: (_) => ProSheet(state: s));
+  void _pro() => showProSheet(context, s);
 
-  Widget _section(String key) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 6),
-        child: Text(s.tr(key), style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
-      );
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: a.hour, minute: a.minute),
+      helpText: s.tr('set_time'),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: s.hour24),
+        child: child!,
+      ),
+    );
+    if (t != null) {
+      setState(() {
+        a.hour = t.hour;
+        a.minute = t.minute;
+      });
+    }
+  }
+
+  Widget _lockAvatar(bool locked) => locked ? const Icon(Icons.lock_rounded, size: 18) : const SizedBox.shrink();
 
   @override
   Widget build(BuildContext context) {
-    final initial = DateTime(2000, 1, 1, a.hour, a.minute);
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    const side = EdgeInsets.symmetric(horizontal: 16);
     return Scaffold(
       appBar: AppBar(
         title: Text(s.tr(widget.isNew ? 'add_alarm' : 'edit_alarm')),
@@ -63,7 +79,7 @@ class _EditorScreenState extends State<EditorScreen> {
             IconButton(
               key: const Key('delete_alarm'),
               tooltip: s.tr('delete'),
-              icon: const Icon(Icons.delete_outline),
+              icon: const Icon(Icons.delete_rounded),
               onPressed: () async {
                 await s.remove(a.id);
                 if (context.mounted) Navigator.pop(context, false);
@@ -73,31 +89,33 @@ class _EditorScreenState extends State<EditorScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: FilledButton.icon(key: const Key('save_alarm'), onPressed: _save, icon: const Icon(Icons.check), label: Text(s.tr('save'))),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          child: SizedBox(
+            height: 56,
+            child: FilledButton(key: const Key('save_alarm'), onPressed: _save, child: Text(s.tr('save'))),
+          ),
         ),
       ),
       body: ListView(children: [
-        SizedBox(
-          height: 160,
-          child: CupertinoDatePicker(
-            key: const Key('time_wheel'),
-            mode: CupertinoDatePickerMode.time,
-            use24hFormat: s.hour24,
-            initialDateTime: initial,
-            onDateTimeChanged: (d) => setState(() {
-              a.hour = d.hour;
-              a.minute = d.minute;
-            }),
+        Center(
+          child: TextButton(
+            key: const Key('time_button'),
+            onPressed: _pickTime,
+            style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8)),
+            child: Semantics(
+              hint: s.tr('set_time'),
+              child: Text(s.fmtTime(a.hour, a.minute), style: t.displayLarge?.copyWith(fontWeight: FontWeight.w600, color: cs.onSurface)),
+            ),
           ),
         ),
-        _section('repeat'),
+        SectionHeader(s.tr('repeat')),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Wrap(spacing: 6, children: [
+          padding: side,
+          child: Wrap(spacing: 8, runSpacing: 8, children: [
             for (var d = 1; d <= 7; d++)
               FilterChip(
                 key: Key('day_$d'),
+                showCheckmark: false,
                 label: Text(s.tr('wd_$d')),
                 selected: a.days.contains(d),
                 onSelected: (v) => setState(() => v ? (a.days = [...a.days, d]..sort()) : a.days = a.days.where((e) => e != d).toList()),
@@ -105,34 +123,41 @@ class _EditorScreenState extends State<EditorScreen> {
           ]),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: TextField(
             key: const Key('label_field'),
             controller: label,
             maxLength: 40,
-            decoration: InputDecoration(labelText: s.tr('label'), border: const OutlineInputBorder()),
+            decoration: InputDecoration(labelText: s.tr('label')),
           ),
         ),
-        _section('sound'),
-        for (final snd in kSounds)
-          ListTile(
-            key: Key('sound_${snd.id}'),
-            dense: true,
-            leading: Icon(a.soundId == snd.id ? Icons.radio_button_checked : Icons.radio_button_off),
-            title: Text(s.tr(sound(snd.id))),
-            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (snd.pro && !s.canUseSound(snd.id)) const Icon(Icons.lock_outline, size: 18),
-              IconButton(
-                tooltip: s.tr('preview'),
-                icon: const Icon(Icons.play_arrow),
-                onPressed: () => s.audio is FakeRingAudio || s.canUseSound(snd.id) ? s.audio.start(snd.id, 0.5) : _pro(),
+        SectionHeader(s.tr('sound')),
+        RadioGroup<String>(
+          groupValue: a.soundId,
+          onChanged: (v) {
+            if (v == null) return;
+            s.canUseSound(v) ? setState(() => a.soundId = v) : _pro();
+          },
+          child: Column(children: [
+            for (final snd in kSounds)
+              RadioListTile<String>(
+                key: Key('sound_${snd.id}'),
+                value: snd.id,
+                title: Text(s.tr(sound(snd.id))),
+                secondary: Row(mainAxisSize: MainAxisSize.min, children: [
+                  if (snd.pro && !s.canUseSound(snd.id)) Icon(Icons.lock_rounded, size: 20, color: cs.onSurfaceVariant),
+                  IconButton(
+                    tooltip: s.tr('preview'),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    onPressed: () => s.audio is FakeRingAudio || s.canUseSound(snd.id) ? s.audio.start(snd.id, 0.5) : _pro(),
+                  ),
+                ]),
               ),
-            ]),
-            onTap: () => s.canUseSound(snd.id) ? setState(() => a.soundId = snd.id) : _pro(),
-          ),
-        _section('ramp'),
+          ]),
+        ),
+        SectionHeader(s.tr('ramp')),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: side,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             RampCurveEditor(
               startPct: a.rampStartPct,
@@ -143,47 +168,54 @@ class _EditorScreenState extends State<EditorScreen> {
                 a.rampSecs = l;
               }),
             ),
-            Text(s.tr('ramp_summary', {'start': '${a.rampStartPct}', 'secs': '${a.rampSecs}'}), key: const Key('ramp_summary')),
-            Wrap(spacing: 6, children: [
+            const SizedBox(height: 8),
+            Text(s.tr('ramp_summary', {'start': '${a.rampStartPct}', 'secs': '${a.rampSecs}'}),
+                key: const Key('ramp_summary'), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+            const SizedBox(height: 12),
+            Wrap(spacing: 8, runSpacing: 8, children: [
               for (final l in kRampLengths)
                 ChoiceChip(
+                  showCheckmark: false,
                   key: Key('ramp_$l'),
-                  label: Text('$l s${l > 90 && !s.isPro ? ' 🔒' : ''}'),
+                  avatar: l > 90 && !s.isPro ? _lockAvatar(true) : null,
+                  label: Text('$l s'),
                   selected: a.rampSecs == l,
                   onSelected: (_) => l > 90 && !s.isPro ? _pro() : setState(() => a.rampSecs = l),
                 ),
             ]),
           ]),
         ),
+        const SizedBox(height: 8),
         SwitchListTile(
           key: const Key('vibe_ramp'),
           title: Text(s.tr('vibration_ramp')),
           value: a.vibrateRamp,
           onChanged: (v) => setState(() => a.vibrateRamp = v),
         ),
-        _section('pre_alarm'),
+        SectionHeader(s.tr('pre_alarm')),
         SwitchListTile(
           key: const Key('pre_alarm'),
-          title: Text(s.tr('pre_alarm')),
-          subtitle: Text(s.tr('pre_alarm_body', {'m': '${a.preAlarmMin ?? 20}'})),
+          title: Text(s.tr('pre_alarm_body', {'m': '${a.preAlarmMin ?? 20}'})),
           value: a.preAlarmMin != null,
           onChanged: (v) => setState(() => a.preAlarmMin = v ? 20 : null),
         ),
         if (a.preAlarmMin != null)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: side,
             child: SegmentedButton<int>(
               key: const Key('pre_offset'),
+              showSelectedIcon: false,
               segments: [for (final m in kPreAlarmChoices) ButtonSegment(value: m, label: Text(s.minLabel(m)))],
               selected: {a.preAlarmMin!},
               onSelectionChanged: (v) => setState(() => a.preAlarmMin = v.first),
             ),
           ),
-        _section('wake_task'),
+        SectionHeader(s.tr('wake_task')),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: side,
           child: SegmentedButton<TaskType>(
             key: const Key('task_type'),
+            showSelectedIcon: false,
             segments: [
               ButtonSegment(value: TaskType.tapEcho, label: Text(s.tr('task_tap_echo'))),
               ButtonSegment(value: TaskType.none, label: Text(s.tr('task_none'))),
@@ -194,32 +226,39 @@ class _EditorScreenState extends State<EditorScreen> {
         ),
         if (a.task == TaskType.tapEcho)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: Wrap(spacing: 6, children: [
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
               for (final n in [3, 4, 5])
                 ChoiceChip(
+                  showCheckmark: false,
                   key: Key('notes_$n'),
-                  label: Text(s.tr('notes_n', {'n': '$n'}) + (n > 4 && !s.isPro ? ' 🔒' : '')),
+                  avatar: n > 4 && !s.isPro ? _lockAvatar(true) : null,
+                  label: Text(s.tr('notes_n', {'n': '$n'})),
                   selected: a.taskNotes == n,
                   onSelected: (_) => n > 4 && !s.isPro ? _pro() : setState(() => a.taskNotes = n),
                 ),
             ]),
           ),
-        _section('snooze'),
+        SectionHeader(s.tr('snooze')),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Wrap(spacing: 6, children: [
+          padding: side,
+          child: Wrap(spacing: 8, runSpacing: 8, children: [
             for (final m in kSnoozeChoices)
-              ChoiceChip(key: Key('snooze_$m'), label: Text(s.minLabel(m)), selected: a.snoozeMin == m, onSelected: (_) => setState(() => a.snoozeMin = m)),
+              ChoiceChip(key: Key('snooze_$m'), showCheckmark: false, label: Text(s.minLabel(m)), selected: a.snoozeMin == m, onSelected: (_) => setState(() => a.snoozeMin = m)),
           ]),
         ),
-        ListTile(
-          title: Text(s.tr('snooze_max')),
-          trailing: DropdownButton<int>(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text(s.tr('snooze_max'), style: t.bodyLarge),
+        ),
+        Padding(
+          padding: side,
+          child: SegmentedButton<int>(
             key: const Key('snooze_max'),
-            value: a.snoozeMax.clamp(0, 3),
-            onChanged: (v) => setState(() => a.snoozeMax = v ?? 3),
-            items: [for (var i = 0; i <= 3; i++) DropdownMenuItem(value: i, child: Text('$i'))],
+            showSelectedIcon: false,
+            segments: [for (var i = 0; i <= 3; i++) ButtonSegment(value: i, label: Text('$i'))],
+            selected: {a.snoozeMax.clamp(0, 3)},
+            onSelectionChanged: (v) => setState(() => a.snoozeMax = v.first),
           ),
         ),
         const SizedBox(height: 24),
@@ -228,6 +267,14 @@ class _EditorScreenState extends State<EditorScreen> {
   }
 }
 
+void showProSheet(BuildContext context, AppState s) => showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => ProSheet(state: s),
+    );
+
 class ProSheet extends StatelessWidget {
   const ProSheet({super.key, required this.state});
   final AppState state;
@@ -235,15 +282,31 @@ class ProSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = state;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(s.tr('go_pro'), style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(s.tr(s.widgetSupported ? 'pro_list' : 'pro_list_nowidget')),
-          const SizedBox(height: 16),
-          FilledButton(
+    final t = Theme.of(context).textTheme;
+    final cs = Theme.of(context).colorScheme;
+    final price = s.core.iap.priceOf(kPro);
+    final benefits = ['pro_b1', 'pro_b2', 'pro_b3', 'pro_b4', if (s.widgetSupported) 'pro_b5'];
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(s.tr('go_pro'), style: t.headlineSmall),
+        const SizedBox(height: 4),
+        Text(s.tr(s.widgetSupported ? 'pro_list' : 'pro_list_nowidget'), style: t.bodyMedium?.copyWith(color: cs.onSurfaceVariant)),
+        const SizedBox(height: 16),
+        for (final b in benefits)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(children: [
+              Icon(Icons.check_rounded, color: cs.primary),
+              const SizedBox(width: 12),
+              Expanded(child: Text(s.tr(b), style: t.bodyLarge)),
+            ]),
+          ),
+        const SizedBox(height: 24),
+        SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton(
             key: const Key('buy_pro'),
             onPressed: () async {
               if (!s.core.iap.available) {
@@ -252,19 +315,33 @@ class ProSheet extends StatelessWidget {
               }
               if (await ParentalGate.ask(context, s.core.l10n)) await s.core.iap.buy(kPro);
             },
-            child: Text('${s.tr('go_pro')}  ${s.core.iap.priceOf(kPro) ?? ''}'),
+            child: Text(price == null ? s.tr('go_pro') : '${s.tr('go_pro')} · $price'),
           ),
-          if (!s.isPro && !s.trialActive)
-            TextButton(
+        ),
+        const SizedBox(height: 8),
+        if (!s.isPro && !s.trialActive)
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
               key: const Key('try_sound'),
+              icon: const Icon(Icons.smart_display_rounded),
               onPressed: () async {
                 final ok = await s.watchForTrial();
                 if (ok && context.mounted) Navigator.pop(context);
               },
-              child: Text(s.tr('rewarded_try_sound')),
+              label: Text(s.tr('rewarded_try_sound')),
             ),
-        ]),
-      ),
+          ),
+        Center(
+          child: TextButton(
+            key: const Key('restore_pro'),
+            onPressed: () async {
+              if (await ParentalGate.ask(context, s.core.l10n)) await s.core.iap.restore();
+            },
+            child: Text(s.tr('restore')),
+          ),
+        ),
+      ]),
     );
   }
 }

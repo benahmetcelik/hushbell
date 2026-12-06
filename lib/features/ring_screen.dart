@@ -63,7 +63,8 @@ class _RingScreenState extends State<RingScreen> {
   Widget build(BuildContext context) {
     final reduce = MediaQuery.of(context).disableAnimations;
     final cs = Theme.of(context).colorScheme;
-    final bg = Color.lerp(cs.surface, const Color(0xFFFFD27A), reduce ? 0.2 : volume * 0.55)!;
+    // One hero surface per screen: the background warms from surface to primaryContainer as the volume rises.
+    final bg = Color.lerp(cs.surface, cs.primaryContainer, reduce ? 0.5 : volume)!;
     final t = Theme.of(context).textTheme;
     final now = s.now;
     final hhmm = s.fmtTime(now.hour, now.minute);
@@ -71,48 +72,54 @@ class _RingScreenState extends State<RingScreen> {
       key: const Key('ring_screen'),
       color: bg,
       child: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: good
-                ? Column(mainAxisSize: MainAxisSize.min, children: [
-                    const Icon(Icons.wb_sunny, size: 96, color: Color(0xFFE8A200)),
-                    Text(s.tr('good_morning'), key: const Key('good_morning'), style: t.headlineLarge),
-                  ])
-                : task
-                    ? EchoPanel(state: s, notes: a.taskNotes, seed: now.millisecondsSinceEpoch, onDone: _finish)
-                    : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(hhmm, style: t.displayLarge?.copyWith(fontWeight: FontWeight.w300, color: Colors.black87)),
-                        if (a.label.isNotEmpty) Text(a.label, style: t.headlineSmall?.copyWith(color: Colors.black87)),
-                        const SizedBox(height: 12),
-                        LinearProgressIndicator(value: volume, minHeight: 6, semanticsLabel: s.tr('volume')),
-                        const Spacer(),
-                        ExcludeSemantics(
-                          child: Opacity(
-                            opacity: 0.35 + 0.65 * volume,
-                            child: const Icon(Icons.wb_twilight, size: 120, color: Color(0xFFE8A200)),
-                          ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+          child: good
+              ? Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.wb_sunny_rounded, size: 96, color: cs.primary),
+                    const SizedBox(height: 16),
+                    Text(s.tr('good_morning'), key: const Key('good_morning'), style: t.headlineLarge?.copyWith(color: cs.onSurface)),
+                  ]),
+                )
+              : task
+                  ? Center(child: EchoPanel(state: s, notes: a.taskNotes, seed: now.millisecondsSinceEpoch, onDone: _finish))
+                  : Column(children: [
+                      Text(hhmm, style: t.displayLarge?.copyWith(fontSize: 72, fontWeight: FontWeight.w700, color: cs.onSurface)),
+                      if (a.label.isNotEmpty) Text(a.label, style: t.headlineSmall?.copyWith(color: cs.onSurface)),
+                      const Spacer(),
+                      ExcludeSemantics(child: Icon(Icons.wb_twilight_rounded, size: 120, color: cs.primary)),
+                      const SizedBox(height: 16),
+                      Text(s.tr('ring_rising'), style: t.titleMedium?.copyWith(color: cs.onSurfaceVariant)),
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: volume,
+                          minHeight: 8,
+                          color: cs.primary,
+                          backgroundColor: cs.surfaceContainerHighest,
+                          semanticsLabel: s.tr('volume'),
                         ),
-                        const SizedBox(height: 8),
-                        Text(s.tr('ring_rising'), style: t.titleMedium?.copyWith(color: Colors.black54)),
-                        const Spacer(),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 72,
-                          child: FilledButton.tonal(
-                            key: const Key('snooze_btn'),
-                            onPressed: s.canSnooze ? s.snooze : null,
-                            child: Text(s.canSnooze ? s.tr('snooze_for', {'m': '${a.snoozeMin}'}) : s.tr('snooze_used'), style: t.titleLarge?.copyWith(color: cs.onSecondaryContainer)),
-                          ),
+                      ),
+                      const Spacer(),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 64,
+                        child: FilledButton.tonal(
+                          key: const Key('snooze_btn'),
+                          style: FilledButton.styleFrom(backgroundColor: cs.surface, foregroundColor: cs.onSurface),
+                          onPressed: s.canSnooze ? s.snooze : null,
+                          child: Text(s.canSnooze ? s.tr('snooze_for', {'m': '${a.snoozeMin}'}) : s.tr('snooze_used'), style: t.titleLarge?.copyWith(color: s.canSnooze ? cs.onSurface : null)),
                         ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 72,
-                          child: FilledButton(key: const Key('wake_btn'), onPressed: _wake, child: Text(s.tr('wake_up'), style: t.titleLarge?.copyWith(color: cs.onPrimary))),
-                        ),
-                      ]),
-          ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 72,
+                        child: FilledButton(key: const Key('wake_btn'), onPressed: _wake, child: Text(s.tr('wake_up'), style: t.titleLarge?.copyWith(color: cs.onPrimary))),
+                      ),
+                    ]),
         ),
       ),
     );

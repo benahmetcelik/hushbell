@@ -43,7 +43,7 @@ class RampCurveEditor extends StatelessWidget {
           ),
         },
         child: Semantics(
-          label: 'Ramp $startPct% → 100% in $secs s',
+          label: '$startPct% to 100%, $secs s',
           child: CustomPaint(
             size: Size(w, h),
             painter: _CurvePainter(startPct, secs, Theme.of(context).colorScheme),
@@ -79,16 +79,10 @@ class _CurvePainter extends CustomPainter {
       path.lineTo(p.dx, p.dy);
     }
     path.lineTo(w - 6, 14);
-    final glow = Paint()
-      ..color = Color.lerp(cs.primary, Colors.amber, startPct / 80)!.withValues(alpha: 0.35)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 14
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-    canvas.drawPath(path, glow);
     canvas.drawPath(path, Paint()..color = cs.primary..style = PaintingStyle.stroke..strokeWidth = 4);
     canvas.drawLine(Offset(12, h - 14), Offset(w - 6, h - 14), Paint()..color = cs.outlineVariant);
     for (final p in [pt(0), pt(secs.toDouble())]) {
-      canvas.drawCircle(p, 13, Paint()..color = cs.primaryContainer);
+      canvas.drawCircle(p, 13, Paint()..color = cs.surface);
       canvas.drawCircle(p, 13, Paint()..color = cs.primary..style = PaintingStyle.stroke..strokeWidth = 3);
     }
   }

@@ -65,45 +65,50 @@ class _EchoPanelState extends State<EchoPanel> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-      Text(listening ? s.tr('echo_listen') : s.tr('echo_repeat'), key: const Key('echo_hint'), style: t.headlineSmall?.copyWith(color: Colors.black87)),
-      Text('${session.index}/${session.sequence.length}', key: const Key('echo_progress'), style: const TextStyle(color: Colors.black87)),
-      const SizedBox(height: 16),
+    final cs = Theme.of(context).colorScheme;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      Text(listening ? s.tr('echo_listen') : s.tr('echo_repeat'), key: const Key('echo_hint'), style: t.headlineSmall?.copyWith(color: cs.onSurface)),
+      const SizedBox(height: 4),
+      Text('${session.index}/${session.sequence.length}', key: const Key('echo_progress'), style: t.titleMedium?.copyWith(color: cs.onSurfaceVariant)),
+      const SizedBox(height: 24),
       for (final row in [[0, 1], [2, 3]])
         Padding(
-          padding: const EdgeInsets.all(6),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             for (final p in row)
               Padding(
-                padding: const EdgeInsets.all(6),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Semantics(
                   button: true,
                   label: s.tr('pad_$p'),
-                  child: GestureDetector(
-                    key: Key('pad_$p'),
-                    onTap: () => _tap(p),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 120),
-                      width: 130,
-                      height: 130,
-                      decoration: BoxDecoration(
-                        color: kPadColors[p].withValues(alpha: lit == p ? 1 : 0.55),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: Colors.black87, width: lit == p ? 5 : 2),
-                        boxShadow: lit == p ? [BoxShadow(color: kPadColors[p], blurRadius: 24, spreadRadius: 4)] : null,
+                  child: AnimatedScale(
+                    scale: lit == p ? 1.05 : 1,
+                    duration: const Duration(milliseconds: 150),
+                    curve: Curves.easeOut,
+                    child: Material(
+                      color: lit == p ? cs.primary : cs.surface,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: Key('pad_$p'),
+                        onTap: () => _tap(p),
+                        child: SizedBox(
+                          width: 128,
+                          height: 128,
+                          child: RotatedBox(quarterTurns: kPadTurns[p], child: Icon(kPadIcons[p], size: 64, color: lit == p ? cs.onPrimary : cs.onSurfaceVariant)),
+                        ),
                       ),
-                      child: Icon(kPadIcons[p], size: 56, color: Colors.white),
                     ),
                   ),
                 ),
               ),
           ]),
         ),
-      const SizedBox(height: 12),
+      const SizedBox(height: 16),
       if (session.failedOpen)
         FilledButton(key: const Key('echo_skip'), onPressed: widget.onDone, child: Text(s.tr('echo_skip_hint')))
       else if (session.misses > 0)
-        Text(s.tr('echo_try_again', {'n': '${kMaxMisses - session.misses}'}), style: const TextStyle(color: Colors.black87)),
+        Text(s.tr('echo_try_again', {'n': '${kMaxMisses - session.misses}'}), style: t.bodyLarge?.copyWith(color: cs.onSurface)),
     ]);
   }
 }

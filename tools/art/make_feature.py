@@ -1,18 +1,19 @@
-# Hushbell feature graphic 1024x500 from the icon + two real en screenshots. Font: Roboto (Apache-2.0, Flutter material_fonts).
+# Hushbell feature graphic 1024x500 from the icon + two real en screenshots. Font: Nunito (OFL, assets/fonts). Background: the icon's sunrise gradient (design-packs icon-gradients.json).
 from PIL import Image, ImageDraw, ImageFont
-F='/Volumes/MacSSD/Developer/Flutter/bin/cache/artifacts/material_fonts/'
+F='assets/fonts/'
 W,H=1024,500
 bg=Image.new('RGB',(W,H)); px=bg.load()
 for y in range(H):
     for x in range(W):
-        t=(x/W*0.5+y/H*0.5)
-        px[x,y]=(int(30+150*t*t),int(26+70*t),int(90-10*t))
+        t=(x/W*0.6+y/H*0.4)
+        a,b=(0xFD,0xE0,0x47),(0xF9,0x73,0x16)
+        px[x,y]=tuple(int(a[i]+(b[i]-a[i])*t) for i in range(3))
 d=ImageDraw.Draw(bg)
 icon=Image.open('Assets/Art/Icon.png').convert('RGB').resize((150,150),Image.LANCZOS)
 m=Image.new('L',(150,150),0); ImageDraw.Draw(m).rounded_rectangle([0,0,149,149],34,fill=255)
 bg.paste(icon,(60,95),m)
-d.text((60,270),'Hushbell',font=ImageFont.truetype(F+'Roboto-Medium.ttf',72),fill=(255,236,215))
-d.text((62,360),'A soft alarm with a quick wake task',font=ImageFont.truetype(F+'Roboto-Light.ttf',27),fill=(255,226,200))
+d.text((60,270),'Hushbell',font=ImageFont.truetype(F+'Nunito-Bold.ttf',72),fill=(0x0F,0x17,0x2A))
+d.text((62,360),'Gentle alarm clock with a volume ramp',font=ImageFont.truetype(F+'Nunito-SemiBold.ttf',27),fill=(0x0F,0x17,0x2A))
 def shot(name,x,y,w):
     im=Image.open(f'Store/screenshots/en/{name}.png').convert('RGB')
     h=int(w*1920/1080); im=im.resize((w,h),Image.LANCZOS)

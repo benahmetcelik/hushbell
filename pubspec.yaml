@@ -1,7 +1,7 @@
 name: hushbell
 description: "Hushbell: a soft alarm with a gentle volume ramp and a quick tap-echo wake task."
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.13.1
@@ -11,7 +11,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  cupertino_icons: ^1.0.8
+  flex_color_scheme: ^8.3.0
   flutter_local_notifications: ^19.0.0
   timezone: ^0.10.0
   flutter_timezone: ^4.1.0
@@ -21,7 +21,7 @@ dependencies:
   app_core:
     git:
       url: https://github.com/benahmetcelik/app-core.git
-      ref: v0.1.4
+      ref: v0.1.5
 
 dev_dependencies:
   flutter_test:
@@ -33,3 +33,23 @@ flutter:
   generate: false
   assets:
     - assets/audio/
+    - assets/illustrations/
+    - assets/fonts/OFL-Nunito.txt
+    - assets/fonts/OFL-NotoSansArabic.txt
+  fonts:
+    - family: Nunito
+      fonts:
+        - asset: assets/fonts/Nunito-Regular.ttf
+        - asset: assets/fonts/Nunito-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Nunito-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Nunito-Bold.ttf
+          weight: 700
+    - family: NotoSansArabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+        - asset: assets/fonts/NotoSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/NotoSansArabic-Bold.ttf
+          weight: 700

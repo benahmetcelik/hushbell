@@ -150,7 +150,7 @@ void main() {
     await t.scrollUntilVisible(find.byKey(const Key('reliability')), 200, scrollable: find.byType(Scrollable).first);
     await t.tap(find.byKey(const Key('reliability')));
     await t.pumpAndSettle();
-    expect(find.byIcon(Icons.info_outline), findsOneWidget);
+    expect(find.byIcon(Icons.info_rounded), findsOneWidget);
   });
 
   testWidgets('flow: notification payload -> ring screen -> Snooze -> tick: stays closed', (t) async {

@@ -1,5 +1,7 @@
 import 'package:app_core/app_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app_state.dart';
@@ -7,11 +9,11 @@ import 'data/alarm_repo.dart';
 import 'features/alarms_screen.dart';
 import 'features/ring_screen.dart';
 import 'features/settings_screen.dart';
-import 'features/visuals.dart';
 import 'services/ring_audio.dart';
 import 'services/scheduler.dart';
 import 'services/widget_sync.dart';
 import 'strings.dart';
+import 'theme/app_theme.dart';
 
 const appCoreConfig = AppCoreConfig(
   bundleId: kBundle,
@@ -30,10 +32,19 @@ const appCoreConfig = AppCoreConfig(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
   final core = await AppCore.boot(appCoreConfig);
   final state = AppState(core, AlarmRepo(core.storage), LocalAlarmNotifier(), DeviceRingAudio(), HomeWidgetSink());
   await state.start();
   runApp(HushbellApp(state: state));
+}
+
+void registerFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    for (final f in const ['Nunito', 'NotoSansArabic']) {
+      yield LicenseEntryWithLineBreaks([f], await rootBundle.loadString('assets/fonts/OFL-$f.txt'));
+    }
+  });
 }
 
 class HushbellApp extends StatelessWidget {
@@ -47,8 +58,9 @@ class HushbellApp extends StatelessWidget {
       builder: (context, _) => MaterialApp(
         title: 'Hushbell',
         debugShowCheckedModeBanner: false,
-        theme: buildTheme(Brightness.light, state.themeIndex),
-        darkTheme: buildTheme(Brightness.dark, state.themeIndex),
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: const [ThemeMode.system, ThemeMode.light, ThemeMode.dark][state.themeMode],
         locale: state.core.l10n.locale,
         supportedLocales: const [Locale('en'), Locale('tr')],
         localizationsDelegates: const [
@@ -96,8 +108,8 @@ class _ShellState extends State<Shell> {
           selectedIndex: index,
           onDestinationSelected: _go,
           destinations: [
-            NavigationDestination(key: const Key('nav_alarms'), icon: const Icon(Icons.alarm), label: s.tr('nav_alarms')),
-            NavigationDestination(key: const Key('nav_settings'), icon: const Icon(Icons.settings_outlined), label: s.tr('nav_settings')),
+            NavigationDestination(key: const Key('nav_alarms'), icon: const Icon(Icons.alarm_rounded), label: s.tr('nav_alarms')),
+            NavigationDestination(key: const Key('nav_settings'), icon: const Icon(Icons.settings_rounded), label: s.tr('nav_settings')),
           ],
         ),
       ),

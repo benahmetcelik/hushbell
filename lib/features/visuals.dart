@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 
-const kThemeSeeds = <Color>[Color(0xFFE8895B), Color(0xFF4A4E9C), Color(0xFF2E7D6B), Color(0xFFC0527A)];
-const kThemeIsPro = [false, false, true, true];
-
-ThemeData buildTheme(Brightness b, int themeIndex) => ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: kThemeSeeds[themeIndex.clamp(0, 3)], brightness: b),
-      useMaterial3: true,
-      materialTapTargetSize: MaterialTapTargetSize.padded,
-    );
-
-// Pad identity = colour + shape + position (never colour alone).
-const kPadColors = [Color(0xFFE8895B), Color(0xFF4A8FE0), Color(0xFF3FA37A), Color(0xFFB65AC6)];
-const kPadIcons = [Icons.circle, Icons.square_rounded, Icons.change_history_rounded, Icons.star_rounded];
+// Tap pads are told apart by shape + position (Material Symbols Rounded), never by colour.
+// Index 2 is the filled play triangle turned to point up (padTurns), so all four shapes are filled glyphs.
+const kPadIcons = [Icons.circle, Icons.square_rounded, Icons.play_arrow_rounded, Icons.star_rounded];
+const kPadTurns = [0, 0, 3, 0];
 
 String sound(String id) => 'snd_$id';
+
+/// Section header in the primary colour (Material 3 settings pattern, same as app-core's SettingsHeader).
+class SectionHeader extends StatelessWidget {
+  const SectionHeader(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 24, 16, 8),
+        child: Text(text, style: Theme.of(context).textTheme.titleSmall?.copyWith(color: Theme.of(context).colorScheme.primary)),
+      );
+}
